@@ -1,6 +1,5 @@
 package academy.entity;
 
-import java.time.LocalDateTime;
 import java.time.ZonedDateTime;
 
 public class LogEntity {
@@ -13,7 +12,15 @@ public class LogEntity {
     private String httpReferer;
     private String httpUserAgent;
 
-    public LogEntity(String remoteAddress, String remoteUser, ZonedDateTime zonedDateTime, String request, int status, long bodyBytesSent, String httpReferer, String httpUserAgent) {
+    public LogEntity(
+            String remoteAddress,
+            String remoteUser,
+            ZonedDateTime zonedDateTime,
+            String request,
+            int status,
+            long bodyBytesSent,
+            String httpReferer,
+            String httpUserAgent) {
         this.remoteAddress = remoteAddress;
         this.remoteUser = remoteUser;
         this.zonedDateTime = zonedDateTime;

@@ -1,7 +1,6 @@
 package academy.parser;
 
 import academy.entity.LogEntity;
-import java.time.LocalDateTime;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
@@ -24,7 +23,15 @@ public class LogParser {
             String httpReferer = m.group(7);
             String httpUserAgent = m.group(8);
 
-            return new LogEntity(remoteAddress, remoteUser, zonedDateTime, request, status, bodyBytesSent, httpReferer, httpUserAgent);
+            return new LogEntity(
+                    remoteAddress,
+                    remoteUser,
+                    zonedDateTime,
+                    request,
+                    status,
+                    bodyBytesSent,
+                    httpReferer,
+                    httpUserAgent);
         }
         return null;
     }
