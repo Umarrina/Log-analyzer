@@ -9,25 +9,32 @@ import java.util.regex.Pattern;
 
 public class LogParser {
     // method for convert string to log
+
+    // TODO имеет смысл разделить запрос на 3 составляющие, чтобы потом было проще работать со статистикой
     public LogEntity parseStringToLogEntity(String log) {
-        String pattern = "^(\\S+) - (\\S+) \\[([^\\]]+)\\] \"([^\"]+)\" (\\d+) (\\d+) \"([^\"]*)\" \"([^\"]*)\"$";
+        String pattern =
+                "^(\\S+) - (\\S+) \\[([^\\]]+)\\] \"([^\"\s]+) ([^\"\s]+) ([^\"]+)\" (\\d+) (\\d+) \"([^\"]*)\" \"([^\"]*)\"$";
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MMM/yyyy:HH:mm:ss Z", Locale.ENGLISH);
         Matcher m = Pattern.compile(pattern).matcher(log);
         if (m.matches()) {
             String remoteAddress = m.group(1);
             String remoteUser = m.group(2);
             ZonedDateTime zonedDateTime = ZonedDateTime.parse(m.group(3), formatter);
-            String request = m.group(4);
-            int status = Integer.parseInt(m.group(5));
-            int bodyBytesSent = Integer.parseInt(m.group(6));
-            String httpReferer = m.group(7);
-            String httpUserAgent = m.group(8);
+            String method = m.group(4);
+            String path = m.group(5);
+            String protocol = m.group(6);
+            int status = Integer.parseInt(m.group(7));
+            int bodyBytesSent = Integer.parseInt(m.group(8));
+            String httpReferer = m.group(9);
+            String httpUserAgent = m.group(10);
 
             return new LogEntity(
                     remoteAddress,
                     remoteUser,
                     zonedDateTime,
-                    request,
+                    method,
+                    path,
+                    protocol,
                     status,
                     bodyBytesSent,
                     httpReferer,

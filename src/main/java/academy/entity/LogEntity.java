@@ -6,7 +6,9 @@ public class LogEntity {
     private String remoteAddress;
     private String remoteUser;
     private ZonedDateTime zonedDateTime;
-    private String request;
+    private String method;
+    private String path;
+    private String protocol;
     private int status;
     private long bodyBytesSent;
     private String httpReferer;
@@ -16,7 +18,9 @@ public class LogEntity {
             String remoteAddress,
             String remoteUser,
             ZonedDateTime zonedDateTime,
-            String request,
+            String method,
+            String path,
+            String protocol,
             int status,
             long bodyBytesSent,
             String httpReferer,
@@ -24,7 +28,9 @@ public class LogEntity {
         this.remoteAddress = remoteAddress;
         this.remoteUser = remoteUser;
         this.zonedDateTime = zonedDateTime;
-        this.request = request;
+        this.method = method;
+        this.path = path;
+        this.protocol = protocol;
         this.status = status;
         this.bodyBytesSent = bodyBytesSent;
         this.httpReferer = httpReferer;
@@ -55,12 +61,28 @@ public class LogEntity {
         this.zonedDateTime = zonedDateTime;
     }
 
-    public String getRequest() {
-        return request;
+    public String getMethod() {
+        return method;
     }
 
-    public void setRequest(String request) {
-        this.request = request;
+    public void setMethod(String method) {
+        this.method = method;
+    }
+
+    public String getPath() {
+        return path;
+    }
+
+    public void setPath(String path) {
+        this.path = path;
+    }
+
+    public String getProtocol() {
+        return protocol;
+    }
+
+    public void setProtocol(String protocol) {
+        this.protocol = protocol;
     }
 
     public int getStatus() {

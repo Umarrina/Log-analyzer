@@ -21,7 +21,9 @@ public class LogParserTest {
                 "93.180.71.3",
                 "-",
                 zonedDateTime,
-                "GET /downloads/product_1 HTTP/1.1",
+                "GET",
+                "/downloads/product_1",
+                "HTTP/1.1",
                 304,
                 0,
                 "-",
@@ -30,7 +32,9 @@ public class LogParserTest {
         assertThat(logParse.getRemoteAddress()).isEqualTo(logEntity.getRemoteAddress());
         assertThat(logParse.getRemoteUser()).isEqualTo(logEntity.getRemoteUser());
         assertThat(logParse.getZonedDateTime()).isEqualTo(logEntity.getZonedDateTime());
-        assertThat(logParse.getRequest()).isEqualTo(logEntity.getRequest());
+        assertThat(logParse.getMethod()).isEqualTo(logEntity.getMethod());
+        assertThat(logParse.getPath()).isEqualTo(logEntity.getPath());
+        assertThat(logParse.getProtocol()).isEqualTo(logEntity.getProtocol());
         assertThat(logParse.getStatus()).isEqualTo(logEntity.getStatus());
         assertThat(logParse.getBodyBytesSent()).isEqualTo(logEntity.getBodyBytesSent());
         assertThat(logParse.getHttpReferer()).isEqualTo(logEntity.getHttpReferer());
