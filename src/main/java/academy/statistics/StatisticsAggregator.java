@@ -1,4 +1,4 @@
-package academy;
+package academy.statistics;
 
 import academy.entity.LogEntity;
 import academy.entity.statistics.RequestPerDate;
@@ -35,7 +35,7 @@ public class StatisticsAggregator {
 
     private Map<String, Integer> dateCounts =
             new HashMap<>(); // используем map для быстрого посика даты, храним здесь дату в формате yyyy-mm-dd и
-    // количесвт озапросов на эту дату, остальное будем вычислять
+    // количество запросов на эту дату, остальное будем вычислять
 
     private Set<String> uniqueProtocols = new HashSet<>();
 
