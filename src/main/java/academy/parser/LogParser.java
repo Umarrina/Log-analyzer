@@ -10,7 +10,9 @@ import java.util.regex.Pattern;
 public class LogParser {
     // method for convert string to log
 
-    // TODO имеет смысл разделить запрос на 3 составляющие, чтобы потом было проще работать со статистикой
+    // TODO Программа должна быть способна обрабатывать логи NGINX-сервера в приведенном ниже формате. В случае, если по
+    // какой-то причине строка не соответсвует данному формату, данная непредвиденная ситуация должна быть залогирована
+    // с уровнем логирования WARN, а сама строка - пропущена.
     public LogEntity parseStringToLogEntity(String log) {
         String pattern =
                 "^(\\S+) - (\\S+) \\[([^\\]]+)\\] \"([^\"\s]+) ([^\"\s]+) ([^\"]+)\" (\\d+) (\\d+) \"([^\"]*)\" \"([^\"]*)\"$";
@@ -39,7 +41,8 @@ public class LogParser {
                     bodyBytesSent,
                     httpReferer,
                     httpUserAgent);
+        } else {
+            throw new IllegalArgumentException("Invalid log entry");
         }
-        return null;
     }
 }

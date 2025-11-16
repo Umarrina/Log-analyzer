@@ -39,7 +39,7 @@ public class StatisticsAggregator {
 
     private Set<String> uniqueProtocols = new HashSet<>();
 
-    private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyy-mm-dd");
+    private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-mm-dd");
 
     public void processLog(LogEntity log) {
 
@@ -51,7 +51,7 @@ public class StatisticsAggregator {
         resourcesCounts.merge(log.getPath(), 1, Integer::sum);
         statusCodeCounts.merge(log.getStatus(), 1, Integer::sum);
 
-        String date = log.getZonedDateTime().format(formatter);
+        String date = log.getZonedDateTime().toLocalDateTime().format(formatter);
         dateCounts.merge(date, 1, Integer::sum);
 
         uniqueProtocols.add(log.getProtocol());
@@ -75,7 +75,7 @@ public class StatisticsAggregator {
         return statistics;
     }
 
-    public ResponseSizeInBytes getResponseSizeInBytes() {
+    private ResponseSizeInBytes getResponseSizeInBytes() {
         double averageResponseSize = Math.round(totalResponseSize / (double) totalRequestsCount * 100.0) / 100.0;
         long maxResponseSize = responseSizes.get(totalRequestsCount - 1);
         double p95 = calculate95Percentile();
@@ -83,7 +83,7 @@ public class StatisticsAggregator {
         return responseSizeInBytes;
     }
 
-    public double calculate95Percentile() {
+    private double calculate95Percentile() {
         if (responseSizes.isEmpty()) return 0.0;
 
         double position = 0.95 * (totalRequestsCount - 1);
@@ -95,7 +95,7 @@ public class StatisticsAggregator {
         return Math.round((responseSizes.get(lowerIndex) + responseSizes.get(upperIndex)) / 2.0 * 100.0) / 100.0;
     }
 
-    public List<ResourceStat> getResources() {
+    private List<ResourceStat> getResources() {
         List<ResourceStat> resources = new ArrayList<>();
         for (Map.Entry<String, Integer> resource : resourcesCounts.entrySet()) {
             ResourceStat resourceStat = new ResourceStat(resource.getKey(), resource.getValue());
@@ -104,7 +104,7 @@ public class StatisticsAggregator {
         return resources;
     }
 
-    public List<ResponseCode> getResponseCodes() {
+    private List<ResponseCode> getResponseCodes() {
         List<ResponseCode> responseCodes = new ArrayList<>();
         for (Map.Entry<Integer, Integer> code : statusCodeCounts.entrySet()) {
             ResponseCode responseCode = new ResponseCode(code.getKey(), code.getValue());
@@ -113,7 +113,7 @@ public class StatisticsAggregator {
         return responseCodes;
     }
 
-    public List<RequestPerDate> getRequestsPerDate() {
+    private List<RequestPerDate> getRequestsPerDate() {
         List<RequestPerDate> requestsPerDates = new ArrayList<>();
         for (Map.Entry<String, Integer> dateCount : dateCounts.entrySet()) {
             String date = dateCount.getKey();
@@ -127,7 +127,7 @@ public class StatisticsAggregator {
         return requestsPerDates;
     }
 
-    public String getWeekday(String date) {
+    private String getWeekday(String date) {
         LocalDate date1 = LocalDate.parse(date, formatter);
         return date1.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
     }
