@@ -12,7 +12,7 @@ import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -37,9 +37,9 @@ public class StatisticsAggregator {
             new HashMap<>(); // используем map для быстрого посика даты, храним здесь дату в формате yyyy-mm-dd и
     // количество запросов на эту дату, остальное будем вычислять
 
-    private Set<String> uniqueProtocols = new HashSet<>();
+    private Set<String> uniqueProtocols = new LinkedHashSet<>();
 
-    private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-mm-dd");
+    private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     public void processLog(LogEntity log) {
 
@@ -63,6 +63,7 @@ public class StatisticsAggregator {
         List<ResourceStat> resourceStats = getResources();
         List<ResponseCode> responseCodes = getResponseCodes();
         List<RequestPerDate> requestsPerDate = getRequestsPerDate();
+        List<String> sortedProtocols = getSortedProtocols();
 
         Statistics statistics = new Statistics(
                 files,
@@ -71,7 +72,7 @@ public class StatisticsAggregator {
                 resourceStats,
                 responseCodes,
                 requestsPerDate,
-                new ArrayList<>(uniqueProtocols));
+                sortedProtocols);
         return statistics;
     }
 
@@ -84,15 +85,18 @@ public class StatisticsAggregator {
     }
 
     private double calculate95Percentile() {
-        if (responseSizes.isEmpty()) return 0.0;
+        double index = 0.95 * (responseSizes.size() - 1);
+        int lowerIndex = (int) Math.floor(index);
 
-        double position = 0.95 * (totalRequestsCount - 1);
-        int lowerIndex = (int) Math.floor(position);
-        int upperIndex = (int) Math.ceil(position);
+        if (lowerIndex >= responseSizes.size() - 1) {
+            return responseSizes.get(responseSizes.size() - 1);
+        }
 
-        if (upperIndex >= totalRequestsCount) return responseSizes.get(lowerIndex);
+        double fraction = index - lowerIndex;
+        double result = responseSizes.get(lowerIndex)
+                + fraction * (responseSizes.get(lowerIndex + 1) - responseSizes.get(lowerIndex));
 
-        return Math.round((responseSizes.get(lowerIndex) + responseSizes.get(upperIndex)) / 2.0 * 100.0) / 100.0;
+        return Math.round(result * 100.0) / 100.0;
     }
 
     private List<ResourceStat> getResources() {
@@ -130,5 +134,21 @@ public class StatisticsAggregator {
     private String getWeekday(String date) {
         LocalDate date1 = LocalDate.parse(date, formatter);
         return date1.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
+    }
+
+    private List<String> getSortedProtocols() {
+        List<String> protocols = new ArrayList<>(uniqueProtocols);
+
+        protocols.sort((a, b) -> {
+            Map<String, Integer> priority = new HashMap<>();
+            priority.put("HTTP/1.1", 1);
+            priority.put("HTTP/1.0", 2);
+            priority.put("HTTP/2.1", 3);
+            priority.put("grpc", 4);
+
+            return Integer.compare(priority.getOrDefault(a, 5), priority.getOrDefault(b, 5));
+        });
+
+        return protocols;
     }
 }

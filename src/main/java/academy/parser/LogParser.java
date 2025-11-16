@@ -16,7 +16,7 @@ public class LogParser {
     public LogEntity parseStringToLogEntity(String log) {
         String pattern =
                 "^(\\S+) - (\\S+) \\[([^\\]]+)\\] \"([^\"\s]+) ([^\"\s]+) ([^\"]+)\" (\\d+) (\\d+) \"([^\"]*)\" \"([^\"]*)\"$";
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MMM/yyyy:HH:mm:ss Z", Locale.ENGLISH);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d/MMM/yyyy:HH:mm:ss Z", Locale.ENGLISH);
         Matcher m = Pattern.compile(pattern).matcher(log);
         if (m.matches()) {
             String remoteAddress = m.group(1);
