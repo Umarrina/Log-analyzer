@@ -1,12 +1,14 @@
 package academy.entity.statistics;
 
-public class ResourceStat {
+import java.io.Serializable;
+
+public class ResourceStat implements Serializable {
     private String resource;
-    private int totalRequestCount;
+    private int totalRequestsCount;
 
     public ResourceStat(String resource, int totalRequestCount) {
         this.resource = resource;
-        this.totalRequestCount = totalRequestCount;
+        this.totalRequestsCount = totalRequestCount;
     }
 
     public String getResource() {
@@ -17,11 +19,11 @@ public class ResourceStat {
         this.resource = resource;
     }
 
-    public int getTotalRequestCount() {
-        return totalRequestCount;
+    public int getTotalRequestsCount() {
+        return totalRequestsCount;
     }
 
-    public void setTotalRequestCount(int totalRequestCount) {
-        this.totalRequestCount = totalRequestCount;
+    public void setTotalRequestsCount(int totalRequestCount) {
+        this.totalRequestsCount = totalRequestCount;
     }
 }

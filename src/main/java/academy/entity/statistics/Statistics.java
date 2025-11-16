@@ -1,10 +1,11 @@
 package academy.entity.statistics;
 
+import java.io.Serializable;
 import java.util.List;
 
-public class Statistics {
+public class Statistics implements Serializable {
     private List<String> files;
-    private int totalRequestCount;
+    private int totalRequestsCount;
     private ResponseSizeInBytes responseSizeInBytes;
     private List<ResourceStat> resources;
     private List<ResponseCode> responseCodes;
@@ -13,19 +14,47 @@ public class Statistics {
 
     public Statistics(
             List<String> files,
-            int totalRequestCount,
+            int totalRequestsCount,
             ResponseSizeInBytes responseSizeInBytes,
             List<ResourceStat> resources,
             List<ResponseCode> responseCodes,
             List<RequestPerDate> requestsPerDate,
             List<String> uniqueProtocols) {
         this.files = files;
-        this.totalRequestCount = totalRequestCount;
+        this.totalRequestsCount = totalRequestsCount;
         this.responseSizeInBytes = responseSizeInBytes;
         this.resources = resources;
         this.responseCodes = responseCodes;
         this.requestsPerDate = requestsPerDate;
         this.uniqueProtocols = uniqueProtocols;
+    }
+
+    public List<String> getFiles() {
+        return files;
+    }
+
+    public int getTotalRequestsCount() {
+        return totalRequestsCount;
+    }
+
+    public ResponseSizeInBytes getResponseSizeInBytes() {
+        return responseSizeInBytes;
+    }
+
+    public List<ResourceStat> getResources() {
+        return resources;
+    }
+
+    public List<ResponseCode> getResponseCodes() {
+        return responseCodes;
+    }
+
+    public List<RequestPerDate> getRequestsPerDate() {
+        return requestsPerDate;
+    }
+
+    public List<String> getUniqueProtocols() {
+        return uniqueProtocols;
     }
 
     public void setRequestsPerDate(List<RequestPerDate> requestsPerDate) {
@@ -37,7 +66,7 @@ public class Statistics {
     }
 
     public void setTotalRequestCount(int totalRequestCount) {
-        this.totalRequestCount = totalRequestCount;
+        this.totalRequestsCount = totalRequestCount;
     }
 
     public void setResponseSizeInBytes(ResponseSizeInBytes responseSizeInBytes) {

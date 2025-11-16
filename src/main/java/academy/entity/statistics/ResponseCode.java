@@ -1,11 +1,21 @@
 package academy.entity.statistics;
 
-public class ResponseCode {
+import java.io.Serializable;
+
+public class ResponseCode implements Serializable {
     private int code;
-    private int totalRequestCount;
+    private int totalResponsesCount;
 
     public ResponseCode(int code, int totalRequestCount) {
         this.code = code;
-        this.totalRequestCount = totalRequestCount;
+        this.totalResponsesCount = totalRequestCount;
+    }
+
+    public int getCode() {
+        return code;
+    }
+
+    public int getTotalResponsesCount() {
+        return totalResponsesCount;
     }
 }
