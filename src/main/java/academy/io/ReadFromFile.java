@@ -7,6 +7,7 @@ import academy.statistics.StatisticsAggregator;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
@@ -19,7 +20,7 @@ import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-public class FileReader {
+public class ReadFromFile {
 
     private StatisticsAggregator statisticsAggregator;
     private LogParser logParser = new LogParser();
@@ -65,7 +66,7 @@ public class FileReader {
             throw new IllegalArgumentException("File not found: " + filePath);
         }
         try {
-            processSource(new java.io.FileReader(file));
+            processSource(new FileReader(file));
         } catch (FileNotFoundException e) {
             throw new RuntimeException(e);
         }
