@@ -6,11 +6,14 @@ import academy.entity.statistics.ResourceStat;
 import academy.entity.statistics.ResponseCode;
 import academy.entity.statistics.ResponseSizeInBytes;
 import academy.entity.statistics.Statistics;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -19,6 +22,8 @@ import java.util.Map;
 import java.util.Set;
 
 public class StatisticsAggregator {
+
+    private static final Logger logger = LogManager.getLogger(StatisticsAggregator.class);
 
     private int totalRequestsCount = 0; // общее кол-во запросов, в класс статистику пойдет в исходном виде
     private long totalResponseSize = 0; // общая длина всех ответов, нужна для вычисления среднего значения
@@ -58,6 +63,8 @@ public class StatisticsAggregator {
     }
 
     public Statistics buildStatistics(List<String> files) {
+        logger.info("Building statistics from {} processed logs", totalRequestsCount);
+
         Collections.sort(responseSizes);
         ResponseSizeInBytes responseSizeInBytes = getResponseSizeInBytes();
         List<ResourceStat> resourceStats = getResources();
@@ -73,6 +80,8 @@ public class StatisticsAggregator {
                 responseCodes,
                 requestsPerDate,
                 sortedProtocols);
+
+        logger.debug("Statistics built: totalRequests={}, uniqueResources={}", totalRequestsCount, resourcesCounts.size());
         return statistics;
     }
 
@@ -101,10 +110,16 @@ public class StatisticsAggregator {
 
     private List<ResourceStat> getResources() {
         List<ResourceStat> resources = new ArrayList<>();
-        for (Map.Entry<String, Integer> resource : resourcesCounts.entrySet()) {
-            ResourceStat resourceStat = new ResourceStat(resource.getKey(), resource.getValue());
-            resources.add(resourceStat);
+        List<Map.Entry<String, Integer>> entries = new ArrayList<>(resourcesCounts.entrySet());
+
+        Collections.sort(entries, (e1, e2) -> e2.getValue() - e1.getValue());
+
+        int limit = Math.min(10, entries.size());
+        for (int i = 0; i < limit; i++) {
+            Map.Entry<String, Integer> entry = entries.get(i);
+            resources.add(new ResourceStat(entry.getKey(), entry.getValue()));
         }
+
         return resources;
     }
 
