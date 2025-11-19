@@ -8,6 +8,7 @@ import academy.parser.LogParser;
 import academy.statistics.StatisticsAggregator;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
+import java.time.LocalDate;
 import java.util.List;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -44,7 +45,7 @@ public class LogProcessor {
     private void processLine(String line, DateFilter dateFilter) {
         try {
             LogEntity log = parser.parseStringToLogEntity(line);
-            if (log != null && dateFilter.shouldInclude(log.getZonedDateTime())) {
+            if (log != null && dateFilter.shouldInclude(LocalDate.from(log.getZonedDateTime()))) {
                 aggregator.processLog(log);
             }
         } catch (Exception e) {

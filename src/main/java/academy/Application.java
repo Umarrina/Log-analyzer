@@ -12,6 +12,8 @@ import academy.processor.LogProcessor;
 import academy.resolver.FileResolver;
 import academy.statistics.StatisticsAggregator;
 import java.io.File;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.apache.logging.log4j.LogManager;
@@ -113,23 +115,38 @@ public class Application implements Runnable {
             throw new LogAnalyzerException("Output file for ADOC must have .adoc extension", 2);
         }
 
-        java.io.File outputFile = new java.io.File(output);
+        File outputFile = new File(output);
         if (outputFile.exists()) {
             throw new LogAnalyzerException("Output file already exists: " + output, 2);
         }
 
-        if (!outputFile.getParentFile().exists() || !outputFile.getParentFile().canWrite()) {
-            throw new LogAnalyzerException("Cannot write to directory: " + outputFile.getParent(), 2);
+        File parentDir = outputFile.getParentFile();
+
+        if (parentDir != null) {
+            if (!parentDir.exists()) {
+                throw new LogAnalyzerException("Output directory does not exist: " + parentDir.getAbsolutePath(), 2);
+            }
+            if (!parentDir.canWrite()) {
+                throw new LogAnalyzerException("Cannot write to directory: " + parentDir.getAbsolutePath(), 2);
+            }
+        } else {
+            File currentDir = new File(".");
+            if (!currentDir.canWrite()) {
+                throw new LogAnalyzerException("Cannot write to current directory", 2);
+            }
         }
 
-        if (from != null && to != null) {
+        boolean hasFrom = from != null && !from.trim().isEmpty();
+        boolean hasTo = to != null && !to.trim().isEmpty();
+
+        if (hasFrom && hasTo) {
             try {
-                java.time.LocalDate fromDate = java.time.LocalDate.parse(from);
-                java.time.LocalDate toDate = java.time.LocalDate.parse(to);
+                LocalDate fromDate = LocalDate.parse(from.trim());
+                LocalDate toDate = LocalDate.parse(to.trim());
                 if (fromDate.isAfter(toDate)) {
                     throw new LogAnalyzerException("From date cannot be after to date", 2);
                 }
-            } catch (java.time.format.DateTimeParseException e) {
+            } catch (DateTimeParseException e) {
                 throw new LogAnalyzerException("Invalid date format. Use ISO8601 format (YYYY-MM-DD)", 2);
             }
         }
