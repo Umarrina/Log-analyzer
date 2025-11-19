@@ -1,12 +1,19 @@
 package academy;
 
+import academy.entity.source.FileSource;
 import academy.entity.statistics.Statistics;
 import academy.exception.LogAnalyzerException;
+import academy.filter.DateFilter;
 import academy.formatter.Formatter;
 import academy.formatter.FormatterFactory;
-import academy.io.ReadFromFile;
 import academy.io.WriteToFile;
+import academy.parser.LogParser;
+import academy.processor.LogProcessor;
+import academy.resolver.FileResolver;
+import academy.statistics.StatisticsAggregator;
 import java.io.File;
+import java.util.List;
+import java.util.stream.Collectors;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import picocli.CommandLine;
@@ -18,7 +25,7 @@ public class Application implements Runnable {
     private static final Logger logger = LogManager.getLogger(Application.class);
 
     private final FormatterFactory formatterFactory = new FormatterFactory();
-    private ReadFromFile readFromFile;
+    private final WriteToFile writeToFile = new WriteToFile();
 
     public static void main(String[] args) {
         int exitCode = new CommandLine(new Application()).execute(args);
@@ -46,14 +53,22 @@ public class Application implements Runnable {
         try {
             validateParameters();
 
+            DateFilter dateFilter = new DateFilter(from, to);
+            FileResolver fileResolver = new FileResolver();
+            StatisticsAggregator aggregator = new StatisticsAggregator();
+            LogParser parser = new LogParser();
+            LogProcessor processor = new LogProcessor(aggregator, parser);
             Formatter formatter = formatterFactory.create(format);
-            ReadFromFile readFromFile = new ReadFromFile();
-            Statistics statistics = readFromFile.readSources(path, from, to);
 
-            String formattedString = formatter.format(statistics);
+            List<FileSource> sources = fileResolver.resolve(path);
 
-            WriteToFile fileWriter = new WriteToFile();
-            fileWriter.writeToFile(formattedString, output);
+            processor.processSources(sources, dateFilter);
+
+            List<String> fileNames = sources.stream().map(FileSource::getName).collect(Collectors.toList());
+            Statistics statistics = aggregator.buildStatistics(fileNames);
+
+            String formattedResult = formatter.format(statistics);
+            writeToFile.writeToFile(formattedResult, output);
 
         } catch (LogAnalyzerException e) {
             throw new CommandLine.ParameterException(new CommandLine(this), e.getMessage(), e);
