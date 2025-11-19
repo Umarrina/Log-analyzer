@@ -1,21 +1,38 @@
 package academy.io;
 
+import academy.exception.LogAnalyzerException;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class WriteToFile {
+
+    private static final Logger logger = LogManager.getLogger(WriteToFile.class);
+
     public void writeToFile(String line, String filePath) {
+        logger.debug("Writing to file: {}", filePath);
+
         File file = new File(filePath);
         if (file.exists()) {
-            throw new IllegalArgumentException("Output file already exists: " + filePath);
+            throw new LogAnalyzerException("Output file already exists: " + filePath, 2);
         }
+
+        File parentDir = file.getParentFile();
+        if (parentDir != null && (!parentDir.exists() || !parentDir.canWrite())) {
+            throw new LogAnalyzerException(
+                    "Cannot write to directory: " + parentDir.getAbsolutePath(), 2); // ← LogAnalyzerException
+        }
+
         try (BufferedWriter bw = new BufferedWriter(new FileWriter(file))) {
             bw.write(line);
             bw.flush();
+            logger.debug("Successfully wrote to file: {}", filePath);
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            logger.error("IO error writing to file {}: {}", filePath, e.getMessage());
+            throw new LogAnalyzerException("Failed to write to file: " + e.getMessage(), 1);
         }
     }
 }

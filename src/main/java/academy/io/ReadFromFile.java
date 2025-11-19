@@ -2,10 +2,9 @@ package academy.io;
 
 import academy.entity.LogEntity;
 import academy.entity.statistics.Statistics;
+import academy.exception.LogAnalyzerException;
 import academy.parser.LogParser;
 import academy.statistics.StatisticsAggregator;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -16,11 +15,13 @@ import java.io.Reader;
 import java.net.HttpURLConnection;
 import java.net.MalformedURLException;
 import java.net.URL;
-import java.time.LocalDate;
-import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class ReadFromFile {
 
@@ -32,39 +33,45 @@ public class ReadFromFile {
     private ZonedDateTime from;
     private ZonedDateTime to;
 
-    public Statistics readSources(List<String> files, String from, String to) {
-        logger.info("Starting to process {} files", files.size());
+    public Statistics readSources(String path, String from, String to) {
+        logger.info("Starting to process files from path: {}", path);
 
         statisticsAggregator = new StatisticsAggregator();
 
-        if (from != null && !from.trim().isEmpty()) {
-            this.from = LocalDate.parse(from).atStartOfDay(ZoneOffset.UTC);
-        }
-        if (to != null && !to.trim().isEmpty()) {
-            this.to = LocalDate.parse(to).atTime(23, 59, 59).atZone(ZoneOffset.UTC);
+        try {
+            if (from != null && !from.trim().isEmpty()) {
+                this.from = ZonedDateTime.parse(from, DateTimeFormatter.ISO_DATE_TIME);
+                ;
+            }
+            if (to != null && !to.trim().isEmpty()) {
+                this.to = ZonedDateTime.parse(to, DateTimeFormatter.ISO_DATE_TIME);
+            }
+        } catch (DateTimeParseException e) {
+            throw new LogAnalyzerException("Invalid date format. Use ISO8601 (YYYY-MM-DD)", 2);
         }
 
         if (this.from != null && this.to != null && this.from.isAfter(this.to)) {
-            logger.error("Invalid date range: from {} is after to {}", this.from, this.to);
-            throw new IllegalArgumentException("From date cannot be after to date");
+            throw new LogAnalyzerException("From date cannot be after to date", 2); // ← LogAnalyzerException
         }
 
-        for (String file : files) {
-            logger.debug("Processing file: {}", file);
-            if (file.startsWith("http://") || file.startsWith("https://")) {
-                readRemoteFiles(file);
-            } else if (file.contains("*") || file.contains("?") || file.contains("[")) {
-                List<File> fileList = expandGlob(file);
-                for (File file1 : fileList) {
-                    readLocaleFiles(file1.getAbsolutePath());
-                }
-            } else if (file.endsWith(".txt") || file.endsWith(".log")) {
-                readLocaleFiles(file);
-            } else {
-                logger.error("Unsupported file format: {}", file);
-                throw new IllegalArgumentException("Invalid source: " + file);
+        List<String> files = new ArrayList<>();
+
+        if (path.startsWith("http://") || path.startsWith("https://")) {
+            readRemoteFiles(path);
+            files.add(path);
+        } else if (path.contains("*")) {
+            List<File> fileList = expandGlob(path);
+            for (File file : fileList) {
+                readLocaleFiles(file.getAbsolutePath());
+                files.add(file.getName());
             }
+        } else if (path.endsWith(".txt") || path.endsWith(".log")) {
+            readLocaleFiles(path);
+            files.add(new File(path).getName());
+        } else {
+            throw new LogAnalyzerException("Unsupported file format: " + path, 2);
         }
+
         statistics = statisticsAggregator.buildStatistics(files);
         logger.info("Successfully processed all files");
         return statistics;
@@ -74,15 +81,13 @@ public class ReadFromFile {
         logger.info("Reading local file: {}", filePath);
         File file = new File(filePath);
         if (!file.exists()) {
-            logger.error("Local file not found: {}", filePath);
-            throw new IllegalArgumentException("File not found: " + filePath);
+            throw new LogAnalyzerException("File not found: " + filePath, 2);
         }
         try {
             processSource(new FileReader(file));
             logger.debug("Successfully processed local file: {}", filePath);
         } catch (FileNotFoundException e) {
-            logger.error("Local file not found: {}", filePath);
-            throw new IllegalArgumentException("File not found: " + filePath);
+            throw new LogAnalyzerException("File not found: " + filePath, 2);
         }
     }
 
@@ -98,18 +103,14 @@ public class ReadFromFile {
                 logger.debug("Successfully connected to remote file: {}", siteUrl);
                 processSource(new InputStreamReader(connection.getInputStream()));
             } else if (code == 404) {
-                logger.error("Remote file not found (404): {}", siteUrl);
-                throw new IllegalArgumentException("Remote file not found (404): " + siteUrl);
+                throw new LogAnalyzerException("Remote file not found (404): " + siteUrl, 2);
             } else {
-                logger.error("HTTP error {} for URL: {}", code, siteUrl);
-                throw new RuntimeException("HTTP error " + code + " for URL: " + siteUrl);
+                throw new LogAnalyzerException("HTTP error " + code + " for URL: " + siteUrl, 1);
             }
         } catch (MalformedURLException e) {
-            logger.error("Invalid URL: {}", siteUrl, e);
-            throw new IllegalArgumentException("Invalid URL: " + siteUrl);
+            throw new LogAnalyzerException("Invalid URL: " + siteUrl, 2);
         } catch (IOException e) {
-            logger.error("IO error reading remote file {}: {}", siteUrl, e.getMessage());
-            throw new RuntimeException("Failed to read remote file: " + siteUrl, e);
+            throw new LogAnalyzerException("Failed to read remote file: " + siteUrl, 1);
         } finally {
             if (connection != null) {
                 connection.disconnect();
@@ -120,14 +121,18 @@ public class ReadFromFile {
     private List<File> expandGlob(String pattern) {
         logger.debug("Expanding glob pattern: {}", pattern);
 
-        int lastSeparator = pattern.lastIndexOf(File.separator);
+        int lastSeparator = Math.max(pattern.lastIndexOf(File.separatorChar), pattern.lastIndexOf('/'));
+
+        if (lastSeparator == -1) {
+            throw new LogAnalyzerException("Invalid glob pattern: " + pattern, 2);
+        }
+
         String dirPath = pattern.substring(0, lastSeparator);
         String filePattern = pattern.substring(lastSeparator + 1);
 
         File directory = new File(dirPath);
         if (!directory.exists() || !directory.isDirectory()) {
-            logger.error("Directory not found or not a directory: {}", dirPath);
-            throw new IllegalArgumentException("Invalid directory: " + dirPath);
+            throw new LogAnalyzerException("Directory not found: " + dirPath, 2);
         }
 
         String regex = filePattern.replace(".", "\\.").replace("*", ".*").replace("?", ".");
@@ -136,20 +141,21 @@ public class ReadFromFile {
         File[] allFiles = directory.listFiles();
         List<File> files = new ArrayList<>();
 
-        for (File file : allFiles) {
-            if (file.isFile() && file.getName().matches(regex)) {
-                if (file.getName().endsWith(".txt") || file.getName().endsWith(".log")) {
-                    logger.debug("Found matching file: {}", file.getName());
-                    files.add(file);
-                } else {
-                    logger.debug("Skipping file with unsupported extension: {}", file.getName());
+        if (allFiles != null) {
+            for (File file : allFiles) {
+                if (file.isFile() && file.getName().matches(regex)) {
+                    if (file.getName().endsWith(".txt") || file.getName().endsWith(".log")) {
+                        logger.debug("Found matching file: {}", file.getName());
+                        files.add(file);
+                    } else {
+                        logger.debug("Skipping file with unsupported extension: {}", file.getName());
+                    }
                 }
             }
         }
 
         if (files.isEmpty()) {
-            logger.error("No matching files found for pattern: {} in directory: {}", pattern, dirPath);
-            throw new IllegalArgumentException("No files found matching pattern: " + pattern);
+            throw new LogAnalyzerException("No files found matching pattern: " + pattern, 2);
         }
 
         logger.info("Found {} files matching pattern: {}", files.size(), pattern);
@@ -171,8 +177,7 @@ public class ReadFromFile {
             }
             logger.debug("Finished processing source");
         } catch (IOException e) {
-            logger.error("IO error while reading source: {}", e.getMessage());
-            throw new RuntimeException("Failed to read source", e);
+            throw new LogAnalyzerException("Failed to read source: " + e.getMessage(), 1);
         }
     }
 
@@ -187,8 +192,7 @@ public class ReadFromFile {
         } else {
             result = !logDateTime.isBefore(from) && !logDateTime.isAfter(to);
         }
-        logger.debug("Date check for {}: from={}, to={}, result={}",
-            logDateTime, from, to, result);
+        logger.debug("Date check for {}: from={}, to={}, result={}", logDateTime, from, to, result);
         return result;
     }
 }
