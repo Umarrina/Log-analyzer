@@ -1,14 +1,13 @@
 package academy.parser;
 
 import academy.entity.LogEntity;
-import org.apache.logging.log4j.LogManager;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class LogParser {
 
@@ -18,7 +17,7 @@ public class LogParser {
     public LogEntity parseStringToLogEntity(String log) {
         try {
             String pattern =
-                "^(\\S+) - (\\S+) \\[([^\\]]+)\\] \"([^\"\s]+) ([^\"\s]+) ([^\"]+)\" (\\d+) (\\d+) \"([^\"]*)\" \"([^\"]*)\"$";
+                    "^(\\S+) - (\\S+) \\[([^\\]]+)\\] \"([^\"\s]+) ([^\"\s]+) ([^\"]+)\" (\\d+) (\\d+) \"([^\"]*)\" \"([^\"]*)\"$";
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d/MMM/yyyy:HH:mm:ss Z", Locale.ENGLISH);
             Matcher m = Pattern.compile(pattern).matcher(log);
             if (m.matches()) {
@@ -34,16 +33,16 @@ public class LogParser {
                 String httpUserAgent = m.group(10);
 
                 return new LogEntity(
-                    remoteAddress,
-                    remoteUser,
-                    zonedDateTime,
-                    method,
-                    path,
-                    protocol,
-                    status,
-                    bodyBytesSent,
-                    httpReferer,
-                    httpUserAgent);
+                        remoteAddress,
+                        remoteUser,
+                        zonedDateTime,
+                        method,
+                        path,
+                        protocol,
+                        status,
+                        bodyBytesSent,
+                        httpReferer,
+                        httpUserAgent);
             } else {
                 logger.warn("Invalid log entry format: {}", log); // ← warn вместо warning
                 return null;
