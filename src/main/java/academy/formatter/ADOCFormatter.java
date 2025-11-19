@@ -5,13 +5,13 @@ import academy.entity.statistics.ResourceStat;
 import academy.entity.statistics.ResponseCode;
 import academy.entity.statistics.ResponseSizeInBytes;
 import academy.entity.statistics.Statistics;
+import java.util.List;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import java.util.List;
 
 public class ADOCFormatter implements Formatter {
 
-    private final Logger logger = LogManager.getLogger(JSONFormatter.class);
+    private final Logger logger = LogManager.getLogger(ADOCFormatter.class);
 
     @Override
     public String format(Statistics statistics) {
