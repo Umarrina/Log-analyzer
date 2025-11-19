@@ -6,20 +6,19 @@ import academy.entity.statistics.ResourceStat;
 import academy.entity.statistics.ResponseCode;
 import academy.entity.statistics.ResponseSizeInBytes;
 import academy.entity.statistics.Statistics;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.HashMap;
-import java.util.LinkedHashSet;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class StatisticsAggregator {
 
@@ -42,7 +41,7 @@ public class StatisticsAggregator {
             new HashMap<>(); // используем map для быстрого посика даты, храним здесь дату в формате yyyy-mm-dd и
     // количество запросов на эту дату, остальное будем вычислять
 
-    private Set<String> uniqueProtocols = new LinkedHashSet<>();
+    private Set<String> uniqueProtocols = new HashSet<>();
 
     private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
@@ -65,12 +64,17 @@ public class StatisticsAggregator {
     public Statistics buildStatistics(List<String> files) {
         logger.info("Building statistics from {} processed logs", totalRequestsCount);
 
+        if (totalRequestsCount == 0) {
+            logger.warn("No logs processed, creating empty statistics");
+            return createEmptyStatistics(files);
+        }
+
         Collections.sort(responseSizes);
         ResponseSizeInBytes responseSizeInBytes = getResponseSizeInBytes();
         List<ResourceStat> resourceStats = getResources();
         List<ResponseCode> responseCodes = getResponseCodes();
         List<RequestPerDate> requestsPerDate = getRequestsPerDate();
-        List<String> sortedProtocols = getSortedProtocols();
+        List<String> sortedProtocols = new ArrayList<>(uniqueProtocols);
 
         Statistics statistics = new Statistics(
                 files,
@@ -81,7 +85,8 @@ public class StatisticsAggregator {
                 requestsPerDate,
                 sortedProtocols);
 
-        logger.debug("Statistics built: totalRequests={}, uniqueResources={}", totalRequestsCount, resourcesCounts.size());
+        logger.debug(
+                "Statistics built: totalRequests={}, uniqueResources={}", totalRequestsCount, resourcesCounts.size());
         return statistics;
     }
 
@@ -151,19 +156,14 @@ public class StatisticsAggregator {
         return date1.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
     }
 
-    private List<String> getSortedProtocols() {
-        List<String> protocols = new ArrayList<>(uniqueProtocols);
-
-        protocols.sort((a, b) -> {
-            Map<String, Integer> priority = new HashMap<>();
-            priority.put("HTTP/1.1", 1);
-            priority.put("HTTP/1.0", 2);
-            priority.put("HTTP/2.1", 3);
-            priority.put("grpc", 4);
-
-            return Integer.compare(priority.getOrDefault(a, 5), priority.getOrDefault(b, 5));
-        });
-
-        return protocols;
+    private Statistics createEmptyStatistics(List<String> files) {
+        return new Statistics(
+                files,
+                0,
+                new ResponseSizeInBytes(0, 0, 0),
+                new ArrayList<>(),
+                new ArrayList<>(),
+                new ArrayList<>(),
+                new ArrayList<>());
     }
 }
