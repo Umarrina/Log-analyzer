@@ -9,7 +9,19 @@ public class DateFilter {
     private final LocalDate from;
     private final LocalDate to;
 
-    public DateFilter(String from, String to) {
+    public DateFilter(LocalDate from, LocalDate to) {
+        this.from = from;
+        this.to = to;
+    }
+
+    public static DateFilter create(String from, String to) {
+        validateDates(from, to);
+        LocalDate fromDate = parseDate(from);
+        LocalDate toDate = parseDate(to);
+        return new DateFilter(fromDate, toDate);
+    }
+
+    private static void validateDates(String from, String to) {
         if (from != null && from.trim().isEmpty()) {
             throw new LogAnalyzerException("from date cannot be empty", 2);
         }
@@ -28,12 +40,9 @@ public class DateFilter {
                 throw new LogAnalyzerException("Invalid date format. Use ISO8601 format (YYYY-MM-DD)", 2);
             }
         }
-
-        this.from = parseDate(from);
-        this.to = parseDate(to);
     }
 
-    private LocalDate parseDate(String dateStr) {
+    private static LocalDate parseDate(String dateStr) {
         if (dateStr == null || dateStr.trim().isEmpty()) {
             return null;
         }
