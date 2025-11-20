@@ -142,7 +142,7 @@ public class ArgumentValidationTest {
     @ParameterizedTest
     @ValueSource(strings = {"--path", "--output", "--format", "-p", "-o", "-f"})
     @DisplayName("На вход не передан обязательный параметр \"{0}\"")
-    void test8(String argument) {
+    void test8(String argument) throws IOException {
         String[] args = createArgsWithout(argument);
 
         int exitCode = new CommandLine(new Application()).execute(args);
@@ -172,9 +172,12 @@ public class ArgumentValidationTest {
 
     @Test
     @DisplayName("Значение параметра --from больше, чем значение параметра --to")
-    void test10() {
+    void test10() throws IOException {
+        File logFile = tempDir.resolve("test.log").toFile();
+        logFile.createNewFile();
+
         String[] args = {
-            "--path", "test.log",
+            "--path", logFile.getAbsolutePath(),
             "--format", "json",
             "--output", tempDir.resolve("output.json").toString(),
             "--from", "2025-01-02",
@@ -193,9 +196,11 @@ public class ArgumentValidationTest {
                 Arguments.of("adoc", "./results.ad1"));
     }
 
-    private String[] createArgsWithout(String missingArgument) {
+    private String[] createArgsWithout(String missingArgument) throws IOException {
+        File logFile = tempDir.resolve("test.log").toFile();
+        logFile.createNewFile();
         java.util.List<String> argsList = new java.util.ArrayList<>(java.util.Arrays.asList(
-                "--path", "test.log",
+                "--path", logFile.getAbsolutePath(),
                 "--format", "json",
                 "--output", "output.json"));
 
