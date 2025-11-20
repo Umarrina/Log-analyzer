@@ -3,8 +3,10 @@ package academy.resolver;
 import academy.entity.source.FileSource;
 import academy.exception.LogAnalyzerException;
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.net.HttpURLConnection;
+import java.net.MalformedURLException;
 import java.net.URL;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
@@ -41,9 +43,17 @@ public class FileResolver {
 
         try {
             List<FileSource> sources = new ArrayList<>();
-            sources.add(new FileSource(file.getFileName().toString(), Files.newInputStream(file)));
+            Path fileName = file.getFileName();
+            if (fileName == null) {
+                throw new LogAnalyzerException("Invalid file path: " + filePath, 2);
+            }
+            sources.add(new FileSource(fileName.toString(), Files.newInputStream(file)));
             return sources;
-        } catch (Exception e) {
+        } catch (FileNotFoundException e) {
+            throw new LogAnalyzerException("File not found: " + filePath, 2);
+        } catch (SecurityException e) {
+            throw new LogAnalyzerException("Access denied to file: " + filePath, 2);
+        } catch (IOException e) {
             throw new LogAnalyzerException("Failed to read file: " + filePath, 1);
         }
     }
@@ -62,7 +72,9 @@ public class FileResolver {
             } else {
                 throw new LogAnalyzerException("HTTP error " + code + " for URL: " + siteUrl, 1);
             }
-        } catch (Exception e) {
+        }  catch (MalformedURLException e) {
+            throw new LogAnalyzerException("Invalid URL: " + siteUrl, 2);
+        } catch (IOException e) {
             throw new LogAnalyzerException("Failed to resolve URL: " + siteUrl, 1);
         }
         return sources;
@@ -92,7 +104,11 @@ public class FileResolver {
         try (DirectoryStream<Path> directoryStream = Files.newDirectoryStream(directory)) {
             for (Path path : directoryStream) {
                 if (Files.isRegularFile(path)) {
-                    String fileName = path.getFileName().toString();
+                    Path fileNamePath = path.getFileName();
+                    if (fileNamePath == null) {
+                        continue;
+                    }
+                    String fileName = fileNamePath.toString();
                     if (fileName.matches(regex)) {
                         if (fileName.endsWith(".txt") || fileName.endsWith(".log")) {
                             try {

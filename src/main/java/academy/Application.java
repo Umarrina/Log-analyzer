@@ -56,7 +56,7 @@ public class Application implements Runnable {
         try {
             validateParameters();
 
-            DateFilter dateFilter = new DateFilter(from, to);
+            DateFilter dateFilter = DateFilter.create(from, to);
             FileResolver fileResolver = new FileResolver();
             StatisticsAggregator aggregator = new StatisticsAggregator();
             LogParser parser = new LogParser();
