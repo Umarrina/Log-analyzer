@@ -9,7 +9,6 @@ import java.net.URL;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import org.apache.logging.log4j.LogManager;
@@ -31,7 +30,7 @@ public class FileResolver {
 
     private List<FileSource> resolveLocaleFiles(String filePath) {
         logger.info("Reading local file: {}", filePath);
-        Path file = Paths.get(filePath);
+        Path file = Path.of(filePath);
         if (!Files.exists(file)) {
             throw new LogAnalyzerException("File not found: " + filePath, 2);
         }
@@ -82,7 +81,7 @@ public class FileResolver {
         String dirPath = pattern.substring(0, lastSeparator);
         String filePattern = pattern.substring(lastSeparator + 1);
 
-        Path directory = Paths.get(dirPath);
+        Path directory = Path.of(dirPath);
         if (!Files.exists(directory) || !Files.isDirectory(directory)) {
             throw new LogAnalyzerException("Directory not found: " + dirPath, 2);
         }

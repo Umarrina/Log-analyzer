@@ -5,7 +5,6 @@ import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -16,7 +15,7 @@ public class WriteToFile {
     public void writeToFile(String line, String filePath) {
         logger.debug("Writing to file: {}", filePath);
 
-        Path file = Paths.get(filePath);
+        Path file = Path.of(filePath);
         if (Files.exists(file)) {
             throw new LogAnalyzerException("Output file already exists: " + filePath, 2);
         }

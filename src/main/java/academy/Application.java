@@ -13,7 +13,6 @@ import academy.resolver.FileResolver;
 import academy.statistics.StatisticsAggregator;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
@@ -94,7 +93,7 @@ public class Application implements Runnable {
         }
 
         if (!path.startsWith("http") && !path.contains("*")) {
-            Path inputFile = Paths.get(path);
+            Path inputFile = Path.of(path);
             if (!Files.exists(inputFile)) {
                 throw new LogAnalyzerException("File not found: " + path, 2);
             }
@@ -114,10 +113,10 @@ public class Application implements Runnable {
             throw new LogAnalyzerException("Output file for Markdown must have .md extension", 2);
         }
         if (format.equals("adoc") && !output.endsWith(".ad")) {
-            throw new LogAnalyzerException("Output file for ADOC must have .adoc extension", 2);
+            throw new LogAnalyzerException("Output file for ADOC must have .ad extension", 2);
         }
 
-        Path outputFile = Paths.get(output);
+        Path outputFile = Path.of(output);
         if (Files.exists(outputFile)) {
             throw new LogAnalyzerException("Output file already exists: " + output, 2);
         }
@@ -132,7 +131,7 @@ public class Application implements Runnable {
                 throw new LogAnalyzerException("Cannot write to directory: " + parentDir.toAbsolutePath(), 2);
             }
         } else {
-            Path currentDir = Paths.get(".").toAbsolutePath().normalize();
+            Path currentDir = Path.of(".").toAbsolutePath().normalize();
             if (!Files.isWritable(currentDir)) {
                 throw new LogAnalyzerException("Cannot write to current directory", 2);
             }
