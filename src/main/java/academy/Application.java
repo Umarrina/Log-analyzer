@@ -136,10 +136,12 @@ public class Application implements Runnable {
             }
         }
 
-        boolean hasFrom = from != null && !from.trim().isEmpty();
-        boolean hasTo = to != null && !to.trim().isEmpty();
-
-        if (hasFrom && hasTo) {
+        if (from != null && from.trim().isEmpty()) {
+            throw new LogAnalyzerException("from date cannot be null or empty", 2);
+        } else if (to != null && to.trim().isEmpty()) {
+            throw new LogAnalyzerException("to date cannot be null or empty", 2);
+        }
+        if (from != null && to != null) {
             try {
                 LocalDate fromDate = LocalDate.parse(from.trim());
                 LocalDate toDate = LocalDate.parse(to.trim());

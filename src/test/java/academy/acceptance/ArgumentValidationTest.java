@@ -72,16 +72,18 @@ public class ArgumentValidationTest {
     @NullAndEmptySource
     @ValueSource(strings = {"2025.01.01 10:30", "today"})
     @DisplayName("На вход переданы невалидные параметры --from / --to - {0}")
-    void test4(String from) {
+    void test4(String from) throws IOException {
+        File logFile = tempDir.resolve("test.log").toFile();
+        logFile.createNewFile();
         String[] args = {
             "--path",
-            "test.log",
+            logFile.getAbsolutePath(),
             "--format",
             "json",
             "--output",
             tempDir.resolve("output.json").toString(),
             "--from",
-            from
+            from == null ? "" : from
         };
 
         int exitCode = new CommandLine(new Application()).execute(args);

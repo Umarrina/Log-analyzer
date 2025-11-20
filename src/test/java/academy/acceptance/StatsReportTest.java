@@ -69,7 +69,7 @@ public class StatsReportTest {
     @DisplayName("Сохранение статистики в формате ADOC")
     void adocTest() throws IOException {
         File logFile = createComprehensiveTestLog();
-        File outputFile = tempDir.resolve("output.adoc").toFile();
+        File outputFile = tempDir.resolve("output.ad").toFile();
 
         String[] args = {
             "--path", logFile.getAbsolutePath(),
