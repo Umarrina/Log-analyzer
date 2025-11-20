@@ -143,8 +143,7 @@ public class StatisticsAggregator {
             String date = dateCount.getKey();
             String weekday = getWeekday(date);
             int totalRequestCountDate = dateCount.getValue();
-            double percentage =
-                    Math.round(totalRequestCountDate / (double) totalRequestsCount * 100.0 * 100.0) / 100.0;
+            double percentage = Math.round(totalRequestCountDate / (double) totalRequestsCount * 100.0 * 100.0) / 100.0;
             RequestPerDate requestPerDate = new RequestPerDate(date, weekday, totalRequestCountDate, percentage);
             requestsPerDates.add(requestPerDate);
         }
