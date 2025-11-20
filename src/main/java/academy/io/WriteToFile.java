@@ -21,9 +21,16 @@ public class WriteToFile {
         }
 
         Path parentDir = file.getParent();
-        if (parentDir != null && (!Files.exists(parentDir) || !Files.isWritable(parentDir))) {
-            throw new LogAnalyzerException(
-                    "Cannot write to directory: " + parentDir.toAbsolutePath(), 2); // ← LogAnalyzerException
+        if (parentDir != null) {
+            try {
+                Files.createDirectories(parentDir);
+                logger.debug("Created directory: {}", parentDir);
+            } catch (IOException e) {
+                throw new LogAnalyzerException("Cannot create directory: " + parentDir.toAbsolutePath(), 2);
+            }
+            if (!Files.isWritable(parentDir)) {
+                throw new LogAnalyzerException("Cannot write to directory: " + parentDir.toAbsolutePath(), 2);
+            }
         }
 
         try (BufferedWriter bw = new BufferedWriter(Files.newBufferedWriter(file))) {

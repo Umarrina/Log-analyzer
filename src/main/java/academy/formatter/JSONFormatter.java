@@ -24,10 +24,10 @@ public class JSONFormatter implements Formatter {
 
     @Override
     public String format(Statistics statistics) {
-        String json = "";
         try {
-            json = mapper.writeValueAsString(statistics);
+            String json = mapper.writeValueAsString(statistics);
             logger.debug("Successfully formatted JSON");
+            return json;
         } catch (JsonProcessingException e) {
             logger.error("JSON processing error: {}", e.getMessage());
             throw new LogAnalyzerException("Failed to format JSON: " + e.getMessage(), 1);
@@ -38,6 +38,5 @@ public class JSONFormatter implements Formatter {
             logger.error("Unexpected error in JSON formatter: {}", e.getMessage());
             throw new LogAnalyzerException("Unexpected formatting error: " + e.getMessage(), 1);
         }
-        return json;
     }
 }
