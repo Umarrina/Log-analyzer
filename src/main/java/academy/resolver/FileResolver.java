@@ -72,7 +72,7 @@ public class FileResolver {
             } else {
                 throw new LogAnalyzerException("HTTP error " + code + " for URL: " + siteUrl, 1);
             }
-        }  catch (MalformedURLException e) {
+        } catch (MalformedURLException e) {
             throw new LogAnalyzerException("Invalid URL: " + siteUrl, 2);
         } catch (IOException e) {
             throw new LogAnalyzerException("Failed to resolve URL: " + siteUrl, 1);
