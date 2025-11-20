@@ -3,10 +3,13 @@ package academy.resolver;
 import academy.entity.source.FileSource;
 import academy.exception.LogAnalyzerException;
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import org.apache.logging.log4j.LogManager;
@@ -28,8 +31,8 @@ public class FileResolver {
 
     private List<FileSource> resolveLocaleFiles(String filePath) {
         logger.info("Reading local file: {}", filePath);
-        File file = new File(filePath);
-        if (!file.exists()) {
+        Path file = Paths.get(filePath);
+        if (!Files.exists(file)) {
             throw new LogAnalyzerException("File not found: " + filePath, 2);
         }
 
@@ -39,7 +42,7 @@ public class FileResolver {
 
         try {
             List<FileSource> sources = new ArrayList<>();
-            sources.add(new FileSource(file.getName(), new FileInputStream(file)));
+            sources.add(new FileSource(file.getFileName().toString(), Files.newInputStream(file)));
             return sources;
         } catch (Exception e) {
             throw new LogAnalyzerException("Failed to read file: " + filePath, 1);
@@ -79,31 +82,34 @@ public class FileResolver {
         String dirPath = pattern.substring(0, lastSeparator);
         String filePattern = pattern.substring(lastSeparator + 1);
 
-        File directory = new File(dirPath);
-        if (!directory.exists() || !directory.isDirectory()) {
+        Path directory = Paths.get(dirPath);
+        if (!Files.exists(directory) || !Files.isDirectory(directory)) {
             throw new LogAnalyzerException("Directory not found: " + dirPath, 2);
         }
 
         String regex = filePattern.replace(".", "\\.").replace("*", ".*").replace("?", ".");
         logger.debug("Converted glob pattern to regex: {}", regex);
 
-        File[] allFiles = directory.listFiles();
-
-        if (allFiles != null) {
-            for (File file : allFiles) {
-                if (file.isFile() && file.getName().matches(regex)) {
-                    if (file.getName().endsWith(".txt") || file.getName().endsWith(".log")) {
-                        try {
-                            logger.debug("Found matching file: {}", file.getName());
-                            sources.add(new FileSource(file.getName(), new FileInputStream(file)));
-                        } catch (FileNotFoundException e) {
-                            logger.warn("File disappeared after listing: {}", file.getName());
+        try (DirectoryStream<Path> directoryStream = Files.newDirectoryStream(directory)) {
+            for (Path path : directoryStream) {
+                if (Files.isRegularFile(path)) {
+                    String fileName = path.getFileName().toString();
+                    if (fileName.matches(regex)) {
+                        if (fileName.endsWith(".txt") || fileName.endsWith(".log")) {
+                            try {
+                                logger.debug("Found matching file: {}", fileName);
+                                sources.add(new FileSource(fileName, Files.newInputStream(path)));
+                            } catch (IOException e) {
+                                logger.warn("File disappeared after listing: {}", fileName);
+                            }
+                        } else {
+                            logger.debug("Skipping file with unsupported extension: {}", fileName);
                         }
-                    } else {
-                        logger.debug("Skipping file with unsupported extension: {}", file.getName());
                     }
                 }
             }
+        } catch (IOException e) {
+            throw new LogAnalyzerException("Failed to read directory: " + dirPath, 1);
         }
 
         if (sources.isEmpty()) {

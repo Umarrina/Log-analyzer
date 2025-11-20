@@ -11,7 +11,9 @@ import academy.parser.LogParser;
 import academy.processor.LogProcessor;
 import academy.resolver.FileResolver;
 import academy.statistics.StatisticsAggregator;
-import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
@@ -92,8 +94,8 @@ public class Application implements Runnable {
         }
 
         if (!path.startsWith("http") && !path.contains("*")) {
-            File inputFile = new File(path);
-            if (!inputFile.exists()) {
+            Path inputFile = Paths.get(path);
+            if (!Files.exists(inputFile)) {
                 throw new LogAnalyzerException("File not found: " + path, 2);
             }
             if (!path.endsWith(".txt") && !path.endsWith(".log")) {
@@ -115,23 +117,23 @@ public class Application implements Runnable {
             throw new LogAnalyzerException("Output file for ADOC must have .adoc extension", 2);
         }
 
-        File outputFile = new File(output);
-        if (outputFile.exists()) {
+        Path outputFile = Paths.get(output);
+        if (Files.exists(outputFile)) {
             throw new LogAnalyzerException("Output file already exists: " + output, 2);
         }
 
-        File parentDir = outputFile.getParentFile();
+        Path parentDir = outputFile.getParent();
 
         if (parentDir != null) {
-            if (!parentDir.exists()) {
-                throw new LogAnalyzerException("Output directory does not exist: " + parentDir.getAbsolutePath(), 2);
+            if (!Files.exists(parentDir)) {
+                throw new LogAnalyzerException("Output directory does not exist: " + parentDir.toAbsolutePath(), 2);
             }
-            if (!parentDir.canWrite()) {
-                throw new LogAnalyzerException("Cannot write to directory: " + parentDir.getAbsolutePath(), 2);
+            if (!Files.isWritable(parentDir)) {
+                throw new LogAnalyzerException("Cannot write to directory: " + parentDir.toAbsolutePath(), 2);
             }
         } else {
-            File currentDir = new File(".");
-            if (!currentDir.canWrite()) {
+            Path currentDir = Paths.get(".").toAbsolutePath().normalize();
+            if (!Files.isWritable(currentDir)) {
                 throw new LogAnalyzerException("Cannot write to current directory", 2);
             }
         }

@@ -2,9 +2,10 @@ package academy.io;
 
 import academy.exception.LogAnalyzerException;
 import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -15,18 +16,18 @@ public class WriteToFile {
     public void writeToFile(String line, String filePath) {
         logger.debug("Writing to file: {}", filePath);
 
-        File file = new File(filePath);
-        if (file.exists()) {
+        Path file = Paths.get(filePath);
+        if (Files.exists(file)) {
             throw new LogAnalyzerException("Output file already exists: " + filePath, 2);
         }
 
-        File parentDir = file.getParentFile();
-        if (parentDir != null && (!parentDir.exists() || !parentDir.canWrite())) {
+        Path parentDir = file.getParent();
+        if (parentDir != null && (!Files.exists(parentDir) || !Files.isWritable(parentDir))) {
             throw new LogAnalyzerException(
-                    "Cannot write to directory: " + parentDir.getAbsolutePath(), 2); // ← LogAnalyzerException
+                    "Cannot write to directory: " + parentDir.toAbsolutePath(), 2); // ← LogAnalyzerException
         }
 
-        try (BufferedWriter bw = new BufferedWriter(new FileWriter(file))) {
+        try (BufferedWriter bw = new BufferedWriter(Files.newBufferedWriter(file))) {
             bw.write(line);
             bw.flush();
             logger.debug("Successfully wrote to file: {}", filePath);
