@@ -19,9 +19,11 @@ import org.apache.logging.log4j.Logger;
 public class FileResolver {
 
     private static final Logger logger = LogManager.getLogger(FileResolver.class);
+    private final String httpPattern = "http://";
+    private final String httpsPattern = "https://";
 
     public List<FileSource> resolve(String path) {
-        if (path.startsWith("http://") || path.startsWith("https://")) {
+        if (path.startsWith(httpPattern) || path.startsWith(httpsPattern)) {
             return resolveRemoteFiles(path);
         } else if (path.contains("*")) {
             return resolveGlob(path);
