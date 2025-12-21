@@ -12,8 +12,10 @@ import org.apache.logging.log4j.Logger;
 public class LogParser {
 
     private static final Logger logger = LogManager.getLogger(LogParser.class);
-    private final String pattern =  "^(\\S+) - (\\S+) \\[([^\\]]+)\\] \"([^\"\s]+) ([^\"\s]+) ([^\"]+)\" (\\d+) (\\d+) \"([^\"]*)\" \"([^\"]*)\"$";
-    private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d/MMM/yyyy:HH:mm:ss Z", Locale.ENGLISH);
+    private static final String pattern =
+            "^(\\S+) - (\\S+) \\[([^\\]]+)\\] \"([^\"\s]+) ([^\"\s]+) ([^\"]+)\" (\\d+) (\\d+) \"([^\"]*)\" \"([^\"]*)\"$";
+    private static final DateTimeFormatter formatter =
+            DateTimeFormatter.ofPattern("d/MMM/yyyy:HH:mm:ss Z", Locale.ENGLISH);
 
     public LogEntity parseStringToLogEntity(String log) {
         try {

@@ -13,15 +13,7 @@ import academy.resolver.FileResolver;
 import academy.statistics.StatisticsAggregator;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 import java.util.stream.Collectors;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -96,11 +88,11 @@ public class Application implements Runnable {
         logger.debug("Validating parameters");
 
         if (path == null
-            || path.isEmpty()
-            || format == null
-            || format.isEmpty()
-            || output == null
-            || output.isEmpty()) {
+                || path.isEmpty()
+                || format == null
+                || format.isEmpty()
+                || output == null
+                || output.isEmpty()) {
             throw new LogAnalyzerException("Necessary parameter is null", 2);
         }
     }

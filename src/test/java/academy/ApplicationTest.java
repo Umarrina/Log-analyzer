@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
-import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Path;
 import org.junit.jupiter.api.DisplayName;
@@ -37,6 +36,4 @@ public class ApplicationTest {
         assertTrue(outputFile.exists(), "Выходной файл должен быть создан");
         assertTrue(outputFile.length() > 0, "Выходной файл не должен быть пустым");
     }
-
-
 }

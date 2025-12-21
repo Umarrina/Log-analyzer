@@ -19,8 +19,8 @@ import org.apache.logging.log4j.Logger;
 public class FileResolver {
 
     private static final Logger logger = LogManager.getLogger(FileResolver.class);
-    private final String httpPattern = "http://";
-    private final String httpsPattern = "https://";
+    private static final String httpPattern = "http://";
+    private static final String httpsPattern = "https://";
 
     public List<FileSource> resolve(String path) {
         if (path.startsWith(httpPattern) || path.startsWith(httpsPattern)) {
