@@ -8,9 +8,9 @@ import java.nio.file.Path;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class WriteToFile {
+public class FileWriter {
 
-    private static final Logger logger = LogManager.getLogger(WriteToFile.class);
+    private static final Logger logger = LogManager.getLogger(FileWriter.class);
 
     public void writeToFile(String line, String filePath) {
         logger.debug("Writing to file: {}", filePath);

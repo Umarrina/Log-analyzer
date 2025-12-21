@@ -12,13 +12,11 @@ import org.apache.logging.log4j.Logger;
 public class LogParser {
 
     private static final Logger logger = LogManager.getLogger(LogParser.class);
+    private final String pattern =  "^(\\S+) - (\\S+) \\[([^\\]]+)\\] \"([^\"\s]+) ([^\"\s]+) ([^\"]+)\" (\\d+) (\\d+) \"([^\"]*)\" \"([^\"]*)\"$";
+    private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d/MMM/yyyy:HH:mm:ss Z", Locale.ENGLISH);
 
-    // method for convert string to log
     public LogEntity parseStringToLogEntity(String log) {
         try {
-            String pattern =
-                    "^(\\S+) - (\\S+) \\[([^\\]]+)\\] \"([^\"\s]+) ([^\"\s]+) ([^\"]+)\" (\\d+) (\\d+) \"([^\"]*)\" \"([^\"]*)\"$";
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d/MMM/yyyy:HH:mm:ss Z", Locale.ENGLISH);
             Matcher m = Pattern.compile(pattern).matcher(log);
             if (m.matches()) {
                 String remoteAddress = m.group(1);
@@ -44,7 +42,7 @@ public class LogParser {
                         httpReferer,
                         httpUserAgent);
             } else {
-                logger.warn("Invalid log entry format: {}", log); // ← warn вместо warning
+                logger.warn("Invalid log entry format: {}", log);
                 return null;
             }
         } catch (Exception e) {
