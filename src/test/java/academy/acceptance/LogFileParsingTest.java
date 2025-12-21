@@ -1,6 +1,7 @@
 package academy.acceptance;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import academy.Application;
 import java.io.File;
@@ -36,8 +37,8 @@ public class LogFileParsingTest {
         int exitCode = new CommandLine(new Application()).execute(args);
 
         assertEquals(0, exitCode);
-        assertEquals(true, outputFile.exists());
-        assertEquals(true, outputFile.length() > 0);
+        assertTrue(outputFile.exists());
+        assertTrue(outputFile.length() > 0);
     }
 
     @Test
@@ -55,8 +56,8 @@ public class LogFileParsingTest {
         int exitCode = new CommandLine(new Application()).execute(args);
 
         assertEquals(0, exitCode);
-        assertEquals(true, outputFile.exists());
-        assertEquals(true, outputFile.length() > 0);
+        assertTrue(outputFile.exists());
+        assertTrue(outputFile.length() > 0);
     }
 
     @Test
@@ -82,8 +83,8 @@ public class LogFileParsingTest {
         int exitCode = new CommandLine(new Application()).execute(args);
 
         assertEquals(0, exitCode);
-        assertEquals(true, outputFile.exists());
-        assertEquals(true, outputFile.length() > 0);
+        assertTrue(outputFile.exists());
+        assertTrue(outputFile.length() > 0);
     }
 
     @Test
@@ -107,8 +108,8 @@ public class LogFileParsingTest {
         int exitCode = new CommandLine(new Application()).execute(args);
 
         assertEquals(0, exitCode);
-        assertEquals(true, outputFile.exists());
-        assertEquals(true, outputFile.length() > 0);
+        assertTrue(outputFile.exists());
+        assertTrue(outputFile.length() > 0);
     }
 
     private File createTestLogFile(String filename, String... lines) throws IOException {

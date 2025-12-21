@@ -29,15 +29,15 @@ public class LogParserTest {
                 "-",
                 "Debian APT-HTTP/1.3 (0.8.16~exp12ubuntu10.21)");
         LogEntity logParse = logParser.parseStringToLogEntity(log);
-        assertThat(logParse.getRemoteAddress()).isEqualTo(logEntity.getRemoteAddress());
-        assertThat(logParse.getRemoteUser()).isEqualTo(logEntity.getRemoteUser());
-        assertThat(logParse.getZonedDateTime()).isEqualTo(logEntity.getZonedDateTime());
-        assertThat(logParse.getMethod()).isEqualTo(logEntity.getMethod());
-        assertThat(logParse.getPath()).isEqualTo(logEntity.getPath());
-        assertThat(logParse.getProtocol()).isEqualTo(logEntity.getProtocol());
-        assertThat(logParse.getStatus()).isEqualTo(logEntity.getStatus());
-        assertThat(logParse.getBodyBytesSent()).isEqualTo(logEntity.getBodyBytesSent());
-        assertThat(logParse.getHttpReferer()).isEqualTo(logEntity.getHttpReferer());
-        assertThat(logParse.getHttpUserAgent()).isEqualTo(logEntity.getHttpUserAgent());
+        assertThat(logParse.remoteAddress()).isEqualTo(logEntity.remoteAddress());
+        assertThat(logParse.remoteUser()).isEqualTo(logEntity.remoteUser());
+        assertThat(logParse.zonedDateTime()).isEqualTo(logEntity.zonedDateTime());
+        assertThat(logParse.method()).isEqualTo(logEntity.method());
+        assertThat(logParse.path()).isEqualTo(logEntity.path());
+        assertThat(logParse.protocol()).isEqualTo(logEntity.protocol());
+        assertThat(logParse.status()).isEqualTo(logEntity.status());
+        assertThat(logParse.bodyBytesSent()).isEqualTo(logEntity.bodyBytesSent());
+        assertThat(logParse.httpReferer()).isEqualTo(logEntity.httpReferer());
+        assertThat(logParse.httpUserAgent()).isEqualTo(logEntity.httpUserAgent());
     }
 }

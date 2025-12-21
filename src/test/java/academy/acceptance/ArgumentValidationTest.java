@@ -24,7 +24,7 @@ public class ArgumentValidationTest {
 
     @Test
     @DisplayName("На вход передан несуществующий локальный файл")
-    void test1() {
+    void nonValidLocalFile() {
         String[] args = {
             "--path", "nonexistent.log",
             "--format", "json",
@@ -38,7 +38,7 @@ public class ArgumentValidationTest {
 
     @Test
     @DisplayName("На вход передан несуществующий удаленный файл")
-    void test2() {
+    void nonValidRemoteFile() {
         String[] args = {
             "--path", "http://example.com/nonexistent.log",
             "--format", "json",
@@ -53,7 +53,7 @@ public class ArgumentValidationTest {
     @ParameterizedTest
     @ValueSource(strings = ".docx")
     @DisplayName("На вход передан файл в неподдерживаемом формате")
-    void test3(String extension) throws IOException {
+    void incorrectFormatFile(String extension) throws IOException {
         File invalidFile = tempDir.resolve("test" + extension).toFile();
         invalidFile.createNewFile();
 
@@ -72,7 +72,7 @@ public class ArgumentValidationTest {
     @NullAndEmptySource
     @ValueSource(strings = {"2025.01.01 10:30", "today"})
     @DisplayName("На вход переданы невалидные параметры --from / --to - {0}")
-    void test4(String from) throws IOException {
+    void nonValidParameters(String from) throws IOException {
         File logFile = tempDir.resolve("test.log").toFile();
         logFile.createNewFile();
         String[] args = {
@@ -94,7 +94,7 @@ public class ArgumentValidationTest {
     @ParameterizedTest
     @ValueSource(strings = "txt")
     @DisplayName("Результаты запрошены в неподдерживаемом формате {0}")
-    void test5(String format) {
+    void nonValidFormat(String format) {
         String[] args = {
             "--path",
             "test.log",
@@ -112,7 +112,7 @@ public class ArgumentValidationTest {
     @ParameterizedTest
     @MethodSource("test6ArgumentsSource")
     @DisplayName("По пути в аргументе --output указан файл с некоректным расширением")
-    void test6(String format, String output) {
+    void nonValidExtention(String format, String output) {
         String[] args = {
             "--path", "test.log",
             "--format", format,
@@ -126,7 +126,7 @@ public class ArgumentValidationTest {
 
     @Test
     @DisplayName("По пути в аргументе --output уже существует файл")
-    void test7() throws IOException {
+    void outputFileExists() throws IOException {
         File existingFile = tempDir.resolve("existing.json").toFile();
         existingFile.createNewFile();
 
@@ -144,7 +144,7 @@ public class ArgumentValidationTest {
     @ParameterizedTest
     @ValueSource(strings = {"--path", "--output", "--format", "-p", "-o", "-f"})
     @DisplayName("На вход не передан обязательный параметр \"{0}\"")
-    void test8(String argument) throws IOException {
+    void dontHaveNecessaryParameter(String argument) throws IOException {
         String[] args = createArgsWithout(argument);
 
         int exitCode = new CommandLine(new Application()).execute(args);
@@ -155,7 +155,7 @@ public class ArgumentValidationTest {
     @ParameterizedTest
     @ValueSource(strings = {"--input", "--filter"})
     @DisplayName("На вход передан неподдерживаемый параметр \"{0}\"")
-    void test9(String argument) {
+    void nonValidParameter(String argument) {
         String[] args = {
             "--path",
             "test.log",
@@ -174,7 +174,7 @@ public class ArgumentValidationTest {
 
     @Test
     @DisplayName("Значение параметра --from больше, чем значение параметра --to")
-    void test10() throws IOException {
+    void fromMoreThanTo() throws IOException {
         File logFile = tempDir.resolve("test.log").toFile();
         logFile.createNewFile();
 
