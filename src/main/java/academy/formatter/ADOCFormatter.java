@@ -47,7 +47,7 @@ public class ADOCFormatter implements Formatter {
         adoc += "|===\n" + "|Ресурс|Количество\n\n";
 
         for (ResourceStat resource : resources) {
-            adoc += "|" + resource.resource() + "|" + resource.totalRequestCount() + "\n\n";
+            adoc += "|" + resource.resource() + "|" + resource.totalRequestsCount() + "\n\n";
         }
 
         adoc += "|===\n";
@@ -68,7 +68,7 @@ public class ADOCFormatter implements Formatter {
 
         for (RequestPerDate requestPerDate : requestPerDates) {
             adoc += "|" + requestPerDate.date() + "|" + requestPerDate.weekday() + "|"
-                    + requestPerDate.totalRequestCount() + "|" + requestPerDate.totalRequestPercentage()
+                    + requestPerDate.totalRequestsCount() + "|" + requestPerDate.totalRequestsPercentage()
                     + "%\n\n";
         }
 

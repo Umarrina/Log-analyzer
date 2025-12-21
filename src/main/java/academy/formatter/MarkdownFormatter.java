@@ -46,7 +46,7 @@ public class MarkdownFormatter implements Formatter {
         markdown += "|Ресурс|Количество|\n" + "|:---:|---:|\n";
 
         for (ResourceStat resource : resources) {
-            markdown += "|" + resource.resource() + "|" + resource.totalRequestCount() + "|\n";
+            markdown += "|" + resource.resource() + "|" + resource.totalRequestsCount() + "|\n";
         }
 
         markdown += "\n### Коды ответа\n\n";
@@ -63,7 +63,7 @@ public class MarkdownFormatter implements Formatter {
 
         for (RequestPerDate requestPerDate : requestPerDates) {
             markdown += "|" + requestPerDate.date() + "|" + requestPerDate.weekday() + "|"
-                    + requestPerDate.totalRequestCount() + "|" + requestPerDate.totalRequestPercentage()
+                    + requestPerDate.totalRequestsCount() + "|" + requestPerDate.totalRequestsPercentage()
                     + "%|\n";
         }
 
