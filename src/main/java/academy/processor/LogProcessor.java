@@ -45,7 +45,7 @@ public class LogProcessor {
     private void processLine(String line, DateFilter dateFilter) {
         try {
             LogEntity log = parser.parseStringToLogEntity(line);
-            if (log != null && dateFilter.shouldInclude(LocalDate.from(log.getZonedDateTime()))) {
+            if (log != null && dateFilter.shouldInclude(LocalDate.from(log.zonedDateTime()))) {
                 aggregator.processLog(log);
             }
         } catch (Exception e) {
