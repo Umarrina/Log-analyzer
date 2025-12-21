@@ -48,17 +48,16 @@ public class StatisticsAggregator {
     public void processLog(LogEntity log) {
 
         totalRequestsCount++;
-        totalResponseSize += log.getBodyBytesSent();
-        responseSizes.add(log.getBodyBytesSent());
+        totalResponseSize += log.bodyBytesSent();
+        responseSizes.add(log.bodyBytesSent());
 
-        // merge - атомарная операция, можно заменить на put(..., <...>.getOrDefault(...))
-        resourcesCounts.merge(log.getPath(), 1, Integer::sum);
-        statusCodeCounts.merge(log.getStatus(), 1, Integer::sum);
+        resourcesCounts.merge(log.path(), 1, Integer::sum);
+        statusCodeCounts.merge(log.status(), 1, Integer::sum);
 
-        String date = log.getZonedDateTime().toLocalDateTime().format(formatter);
+        String date = log.zonedDateTime().toLocalDateTime().format(formatter);
         dateCounts.merge(date, 1, Integer::sum);
 
-        uniqueProtocols.add(log.getProtocol());
+        uniqueProtocols.add(log.protocol());
     }
 
     public Statistics buildStatistics(List<String> files) {
