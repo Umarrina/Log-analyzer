@@ -6,7 +6,7 @@ import academy.exception.LogAnalyzerException;
 import academy.filter.DateFilter;
 import academy.formatter.Formatter;
 import academy.formatter.FormatterFactory;
-import academy.io.WriteToFile;
+import academy.io.FileWriter;
 import academy.parser.LogParser;
 import academy.processor.LogProcessor;
 import academy.resolver.FileResolver;
@@ -36,11 +36,9 @@ public class Application implements Runnable {
     private static final Logger logger = LogManager.getLogger(Application.class);
 
     private final FormatterFactory formatterFactory = new FormatterFactory();
-    private final WriteToFile writeToFile = new WriteToFile();
+    private final FileWriter fileWriter = new FileWriter();
 
     public static void main(String[] args) {
-        debugArgs(Arrays.asList(args));
-
         int exitCode = new CommandLine(new Application()).execute(args);
         System.exit(exitCode);
     }
@@ -64,7 +62,11 @@ public class Application implements Runnable {
     public void run() {
 
         try {
-            validateParameters();
+            logger.debug("Validating parameters");
+            validateNecessaryParameters();
+            validatePathParameters();
+            validateFormatParameters();
+            logger.debug("Parameters validation passed");
 
             DateFilter dateFilter = DateFilter.create(from, to);
             FileResolver fileResolver = new FileResolver();
@@ -81,7 +83,7 @@ public class Application implements Runnable {
             Statistics statistics = aggregator.buildStatistics(fileNames);
 
             String formattedResult = formatter.format(statistics);
-            writeToFile.writeToFile(formattedResult, output);
+            fileWriter.writeToFile(formattedResult, output);
 
         } catch (LogAnalyzerException e) {
             throw new CommandLine.ParameterException(new CommandLine(this), e.getMessage(), e);
@@ -90,18 +92,20 @@ public class Application implements Runnable {
         }
     }
 
-    private void validateParameters() {
+    private void validateNecessaryParameters() {
         logger.debug("Validating parameters");
 
         if (path == null
-                || path.isEmpty()
-                || format == null
-                || format.isEmpty()
-                || output == null
-                || output.isEmpty()) {
+            || path.isEmpty()
+            || format == null
+            || format.isEmpty()
+            || output == null
+            || output.isEmpty()) {
             throw new LogAnalyzerException("Necessary parameter is null", 2);
         }
+    }
 
+    private void validatePathParameters() {
         if (!path.startsWith("http") && !path.contains("*")) {
             Path inputFile = Path.of(path);
             if (!Files.exists(inputFile)) {
@@ -111,7 +115,9 @@ public class Application implements Runnable {
                 throw new LogAnalyzerException("Unsupported file format: " + path, 2);
             }
         }
+    }
 
+    private void validateFormatParameters() {
         if (!format.equals("json") && !format.equals("markdown") && !format.equals("adoc")) {
             throw new LogAnalyzerException("Unsupported format: " + format, 2);
         }
@@ -124,91 +130,5 @@ public class Application implements Runnable {
         if (format.equals("adoc") && !output.endsWith(".ad")) {
             throw new LogAnalyzerException("Output file for ADOC must have .ad extension", 2);
         }
-
-        Path outputFile = Path.of(output);
-        if (Files.exists(outputFile)) {
-            throw new LogAnalyzerException("Output file already exists: " + output, 2);
-        }
-
-        Path parentDir = outputFile.getParent();
-
-        if (parentDir != null) {
-            if (!Files.exists(parentDir)) {
-                throw new LogAnalyzerException("Output directory does not exist: " + parentDir.toAbsolutePath(), 2);
-            }
-            if (!Files.isWritable(parentDir)) {
-                throw new LogAnalyzerException("Cannot write to directory: " + parentDir.toAbsolutePath(), 2);
-            }
-        } else {
-            Path currentDir = Path.of(".").toAbsolutePath().normalize();
-            if (!Files.isWritable(currentDir)) {
-                throw new LogAnalyzerException("Cannot write to current directory", 2);
-            }
-        }
-
-        if (from != null && from.trim().isEmpty()) {
-            throw new LogAnalyzerException("from date cannot be null or empty", 2);
-        } else if (to != null && to.trim().isEmpty()) {
-            throw new LogAnalyzerException("to date cannot be null or empty", 2);
-        }
-        if (from != null && to != null) {
-            try {
-                LocalDate fromDate = LocalDate.parse(from.trim());
-                LocalDate toDate = LocalDate.parse(to.trim());
-                if (fromDate.isAfter(toDate)) {
-                    throw new LogAnalyzerException("From date cannot be after to date", 2);
-                }
-            } catch (DateTimeParseException e) {
-                throw new LogAnalyzerException("Invalid date format. Use ISO8601 format (YYYY-MM-DD)", 2);
-            }
-        }
-
-        logger.debug("Parameters validation passed");
-    }
-
-    // Note: нужно только для отладки, удалить в случае ненадобности
-    @Deprecated(forRemoval = true)
-    private static void debugArgs(List<String> args) {
-        var argsPerParam = getArgumentsPerParameter(args);
-        System.out.printf("Входные параметры программы: %s%n", argsPerParam);
-
-        logPaths("Пути к лог-файлам", argsPerParam, "p", "path");
-        logPaths("Пути к отчетам", argsPerParam, "o", "output");
-    }
-
-    private static Map<String, List<String>> getArgumentsPerParameter(List<String> args) {
-        var argsPerParameter = new HashMap<String, List<String>>();
-        argsPerParameter.put(UNDEFINED_PARAMETER, new ArrayList<>());
-
-        var queue = new ArrayDeque<>(args);
-        String currentParameter = null;
-        while (!queue.isEmpty()) {
-            var element = queue.removeFirst();
-            if (element.startsWith("-")) {
-                currentParameter = element.startsWith("--") ? element.substring(2) : element.substring(1);
-                argsPerParameter.putIfAbsent(currentParameter, new ArrayList<>());
-            } else {
-                argsPerParameter
-                        .get(Optional.ofNullable(currentParameter).orElse(UNDEFINED_PARAMETER))
-                        .add(element);
-            }
-        }
-
-        return argsPerParameter;
-    }
-
-    private static void logPaths(String description, Map<String, List<String>> argsPerParam, String... params) {
-        var paths = new ArrayList<String>();
-        for (var param : params) {
-            paths.addAll(argsPerParam.getOrDefault(param, List.of()));
-        }
-        System.out.printf(
-                "%s: %s%n",
-                description,
-                paths.stream()
-                        .map(it -> it.contains("*")
-                                ? "glob: " + it
-                                : "path: %s, exists: %s".formatted(it, Files.exists(Path.of(it))))
-                        .collect(Collectors.joining(";")));
     }
 }
