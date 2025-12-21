@@ -16,30 +16,30 @@ public class ADOCFormatter implements Formatter {
     @Override
     public String format(Statistics statistics) {
 
-        ResponseSizeInBytes responseSizeInBytes = statistics.getResponseSizeInBytes();
-        List<ResourceStat> resources = statistics.getResources();
-        List<ResponseCode> responseCodes = statistics.getResponseCodes();
-        List<RequestPerDate> requestPerDates = statistics.getRequestsPerDate();
-        List<String> uniqueProtocols = statistics.getUniqueProtocols();
+        ResponseSizeInBytes responseSizeInBytes = statistics.responseSizeInBytes();
+        List<ResourceStat> resources = statistics.resources();
+        List<ResponseCode> responseCodes = statistics.responseCodes();
+        List<RequestPerDate> requestPerDates = statistics.requestsPerDate();
+        List<String> uniqueProtocols = statistics.uniqueProtocols();
 
         String adoc = "== Общая информация\n\n";
 
         adoc += "|===\n" + "|Метрика|Значение \n\n";
 
-        String files = String.join(", ", statistics.getFiles());
+        String files = String.join(", ", statistics.files());
 
         adoc += "|Файл(-ы)|" + files + "\n\n";
 
-        int totalRequestsCount = statistics.getTotalRequestsCount();
+        int totalRequestsCount = statistics.totalRequestsCount();
         adoc += "|Количество запросов|" + totalRequestsCount + "\n\n";
 
-        double avg = responseSizeInBytes.getAverage();
+        double avg = responseSizeInBytes.average();
         adoc += "|Средний размер ответа|" + avg + "\n\n";
 
-        double max = responseSizeInBytes.getMax();
+        double max = responseSizeInBytes.max();
         adoc += "|Максимальный размер ответа|" + max + "\n\n";
 
-        double p95 = responseSizeInBytes.getP95();
+        double p95 = responseSizeInBytes.p95();
         adoc += "|95p размера ответа|" + p95 + "\n\n" + "|===\n";
 
         adoc += "\n== Запрашиваемые ресурсы\n\n";
@@ -47,7 +47,7 @@ public class ADOCFormatter implements Formatter {
         adoc += "|===\n" + "|Ресурс|Количество\n\n";
 
         for (ResourceStat resource : resources) {
-            adoc += "|" + resource.getResource() + "|" + resource.getTotalRequestsCount() + "\n\n";
+            adoc += "|" + resource.resource() + "|" + resource.totalRequestCount() + "\n\n";
         }
 
         adoc += "|===\n";
@@ -57,7 +57,7 @@ public class ADOCFormatter implements Formatter {
         adoc += "|===\n" + "|Код|Количество\n\n";
 
         for (ResponseCode responseCode : responseCodes) {
-            adoc += "|" + responseCode.getCode() + "|" + responseCode.getTotalResponsesCount() + "\n\n";
+            adoc += "|" + responseCode.code() + "|" + responseCode.totalResponsesCount() + "\n\n";
         }
 
         adoc += "|===\n";
@@ -67,8 +67,8 @@ public class ADOCFormatter implements Formatter {
         adoc += "|===\n" + "|Дата|День недели|Количество|Процент\n\n";
 
         for (RequestPerDate requestPerDate : requestPerDates) {
-            adoc += "|" + requestPerDate.getDate() + "|" + requestPerDate.getWeekday() + "|"
-                    + requestPerDate.getTotalRequestsCount() + "|" + requestPerDate.getTotalRequestsPercentage()
+            adoc += "|" + requestPerDate.date() + "|" + requestPerDate.weekday() + "|"
+                    + requestPerDate.totalRequestCount() + "|" + requestPerDate.totalRequestPercentage()
                     + "%\n\n";
         }
 
